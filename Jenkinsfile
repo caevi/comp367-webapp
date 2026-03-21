@@ -1,17 +1,45 @@
 pipeline {
-  agent any
+    agent any
 
-  stages {
-    stage('Checkout') {
-      steps { checkout scm }
+    environment {
+        DOCKER_IMAGE = 'caevi/comp367-webapp'
     }
 
-    stage('Build') {
-      steps { sh 'mvn clean package' }
-    }
+    stages {
+        stage('Checkout') {
+            steps {
+                git 'https://github.com/caevi/comp367-webapp.git'
+            }
+        }
 
-    stage('Archive') {
-      steps { archiveArtifacts artifacts: 'target/*.war', fingerprint: true }
+        stage('Build Maven Project') {
+            steps {
+                bat 'mvn clean package'
+            }
+        }
+
+        stage('Docker Login') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-creds',
+                    usernameVariable: 'DOCKER_USERNAME',
+                    passwordVariable: 'DOCKER_PASSWORD'
+                )]) {
+                    bat 'echo %DOCKER_PASSWORD% | docker login -u %DOCKER_USERNAME% --password-stdin'
+                }
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                bat 'docker build -t %DOCKER_IMAGE%:latest .'
+            }
+        }
+
+        stage('Docker Push') {
+            steps {
+                bat 'docker push %DOCKER_IMAGE%:latest'
+            }
+        }
     }
-  }
 }
