@@ -6,12 +6,6 @@ pipeline {
     }
 
     stages {
-        stage('Checkout') {
-            steps {
-                git 'https://github.com/caevi/comp367-webapp.git'
-            }
-        }
-
         stage('Build Maven Project') {
             steps {
                 bat 'mvn clean package'
