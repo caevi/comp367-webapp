@@ -3,11 +3,15 @@ pipeline {
 
     environment {
         DOCKER_IMAGE = 'caevi/comp367-webapp'
+        JAVA_HOME = 'C:\\Program Files\\Microsoft\\jdk-11.0.16.101-hotspot'
+        PATH = "${env.PATH};${JAVA_HOME}\\bin"
     }
 
     stages {
         stage('Build Maven Project') {
             steps {
+                bat 'echo JAVA_HOME=%JAVA_HOME%'
+                bat 'java -version'
                 bat 'mvn clean package'
             }
         }
